@@ -279,6 +279,7 @@ PLAT_BL_COMMON_SOURCES		+=	plat/st/stm32mp2/stm32mp2_private.c
 PLAT_BL_COMMON_SOURCES		+=	drivers/st/bsec/bsec3.c					\
 					drivers/st/iwdg/stm32_iwdg.c				\
 					drivers/st/reset/stm32mp2_reset.c			\
+					plat/st/stm32mp2/plat_ddr.c				\
 					plat/st/stm32mp2/stm32mp2_pwr.c				\
 					plat/st/stm32mp2/stm32mp2_syscfg.c
 
@@ -290,8 +291,7 @@ PLAT_BL_COMMON_SOURCES  	+=	drivers/st/nvmem/stm32mp_tamp_nvram_mp2.c
 
 BL2_SOURCES			+=	plat/st/stm32mp2/plat_bl2_mem_params_desc.c
 
-BL2_SOURCES			+=	plat/st/stm32mp2/bl2_plat_setup.c			\
-					plat/st/stm32mp2/plat_ddr.c
+BL2_SOURCES			+=	plat/st/stm32mp2/bl2_plat_setup.c
 
 BL2_SOURCES			+=	drivers/st/crypto/stm32_hash.c
 
