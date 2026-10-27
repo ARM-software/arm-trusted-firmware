@@ -299,6 +299,44 @@ static void versal_system_reset(void)
 	versal_system_reset_scope(pm_get_shutdown_scope());
 }
 
+/**
+ * versal_system_reset2() - Handles warm system reset in response to
+ *                          SYSTEM_RESET2 call.
+ * @is_vendor: Flag indicating if this is a vendor-specific reset.
+ * @reset_type: Type of reset requested.
+ * @cookie: Additional reset data (unused).
+ *
+ * Only architectural warm reset is supported and it performs subsystem
+ * restart. Vendor-specific resets are not supported.
+ *
+ * Return: PSCI_E_SUCCESS on successful reset request, else
+ *         PSCI_E_INVALID_PARAMS.
+ */
+static int versal_system_reset2(int is_vendor, int reset_type, u_register_t cookie)
+{
+	int ret = PSCI_E_INVALID_PARAMS;
+
+	(void)cookie;
+
+	if ((is_vendor == 0) &&
+	    ((uint32_t)reset_type == PSCI_RESET2_SYSTEM_WARM_RESET)) {
+		/*
+		 * Any platform-specific actions for handling a warm reset
+		 * should be performed here before invoking
+		 * versal_system_reset_scope.
+		 */
+		versal_system_reset_scope(XPM_SHUTDOWN_SUBTYPE_RST_SUBSYSTEM);
+
+		/*
+		 * Return success so framework calls
+		 * psci_pwrdown_cpu_end_terminal()
+		 */
+		ret = PSCI_E_SUCCESS;
+	}
+
+	return ret;
+}
+
 static int32_t versal_validate_ns_entrypoint(uint64_t ns_entrypoint)
 {
 	int32_t ret = PSCI_E_SUCCESS;
@@ -364,6 +402,7 @@ static const struct plat_psci_ops versal_nopmc_psci_ops = {
 	.pwr_domain_suspend_finish	= versal_pwr_domain_suspend_finish,
 	.system_off			= versal_system_off,
 	.system_reset			= versal_system_reset,
+	.system_reset2			= versal_system_reset2,
 	.validate_ns_entrypoint		= versal_validate_ns_entrypoint,
 	.validate_power_state		= versal_validate_power_state,
 	.get_sys_suspend_power_state	= versal_get_sys_suspend_power_state,
