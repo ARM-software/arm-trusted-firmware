@@ -154,12 +154,8 @@ static void versal2_system_reset(void)
 	 * Any platform-specific actions for handling a cold reset
 	 * should be performed here before invoking
 	 * versal2_system_reset_scope.
-	 *
-	 * TODO: shutdown scope for this reset needs be revised once
-	 * we have a clearer understanding of the overall reset scoping
-	 * including the implementation of SYSTEM_RESET2.
 	 */
-	versal2_system_reset_scope(pm_get_shutdown_scope());
+	versal2_system_reset_scope(XPM_SHUTDOWN_SUBTYPE_RST_SYSTEM);
 }
 
 /**

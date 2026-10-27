@@ -336,9 +336,6 @@ int32_t pm_setup(void)
 		WARN("BL31: Failed to get primary proc\n");
 	}
 
-	NOTICE("Reset scope via PM_SYSTEM_SHUTDOWN will be deprecated.\n");
-	NOTICE("Use PSCI SYSTEM_RESET or SYSTEM_RESET2 instead.\n");
-
 	return ret;
 }
 
@@ -372,7 +369,12 @@ static uintptr_t eemi_psci_debugfs_handler(uint32_t api_id, const uint32_t *pm_a
 		SMC_RET1(handle, (u_register_t)ret);
 
 	case (uint32_t)PM_SYSTEM_SHUTDOWN:
-		ret = pm_system_shutdown(pm_arg[0], pm_arg[1], security_flag);
+		/* Reset scope is not configurable */
+		if (pm_arg[0] == XPM_SHUTDOWN_TYPE_SETSCOPE_ONLY) {
+			ret = PM_RET_ERROR_NOTSUPPORTED;
+		} else {
+			ret = pm_system_shutdown(pm_arg[0], pm_arg[1], security_flag);
+		}
 		SMC_RET1(handle, (u_register_t)ret);
 
 	default:
