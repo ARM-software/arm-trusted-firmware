@@ -243,10 +243,11 @@ static void versal_system_off(void)
 }
 
 /**
- * versal_system_reset() - This function sends the reset request to firmware
- *                         for the system to reset.
+ * versal_system_reset_scope() - This function sends the reset request to
+ *                               firmware for the given scope to reset.
+ * @scope: Scope of reset which could be SYSTEM/SUBSYSTEM.
  */
-static void versal_system_reset(void)
+static void versal_system_reset_scope(uint32_t scope)
 {
 	psci_power_state_t target_state;
 	uint32_t ret, timeout = 10000U;
@@ -259,7 +260,7 @@ static void versal_system_reset(void)
 	 */
 	if (!pm_pwrdwn_req_status()) {
 		(void)pm_system_shutdown(XPM_SHUTDOWN_TYPE_RESET,
-					 pm_get_shutdown_scope(), NON_SECURE);
+					 scope, NON_SECURE);
 
 		/*
 		 * Wait for system shutdown request completed and idle callback
@@ -282,6 +283,20 @@ static void versal_system_reset(void)
 	}
 
 	versal_pwr_domain_off(&target_state);
+}
+
+/**
+ * versal_system_reset() - This function sends the reset request to firmware
+ *                         for the system to reset.
+ */
+static void versal_system_reset(void)
+{
+	/*
+	 * Any platform-specific actions for handling a cold reset
+	 * should be performed here before invoking
+	 * versal_system_reset_scope.
+	 */
+	versal_system_reset_scope(pm_get_shutdown_scope());
 }
 
 static int32_t versal_validate_ns_entrypoint(uint64_t ns_entrypoint)
