@@ -179,15 +179,24 @@ static void zynqmp_system_off(void)
 				 NON_SECURE);
 }
 
-static void zynqmp_system_reset(void)
+static void zynqmp_system_reset_scope(uint32_t scope)
 {
 	/* disable coherency */
 	plat_arm_interconnect_exit_coherency();
 
 	/* Send the system reset request to the PMU */
 	(void)pm_system_shutdown((uint32_t)PMF_SHUTDOWN_TYPE_RESET,
-				 pm_get_shutdown_scope(),
-				 NON_SECURE);
+				 scope, NON_SECURE);
+}
+
+static void zynqmp_system_reset(void)
+{
+	/*
+	 * Any platform-specific actions for handling a cold reset
+	 * should be performed here before invoking
+	 * zynqmp_system_reset_scope.
+	 */
+	zynqmp_system_reset_scope(pm_get_shutdown_scope());
 }
 
 static int32_t zynqmp_validate_ns_entrypoint(uint64_t ns_entrypoint)
