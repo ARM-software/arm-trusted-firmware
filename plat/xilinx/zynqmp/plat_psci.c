@@ -199,6 +199,35 @@ static void zynqmp_system_reset(void)
 	zynqmp_system_reset_scope(pm_get_shutdown_scope());
 }
 
+/*
+ * Only architectural warm reset is supported and it performs subsystem
+ * restart. Vendor-specific resets are not supported.
+ */
+static int zynqmp_system_reset2(int is_vendor, int reset_type, u_register_t cookie)
+{
+	int ret = PSCI_E_INVALID_PARAMS;
+
+	(void)cookie;
+
+	if ((is_vendor == 0) &&
+	    ((uint32_t)reset_type == PSCI_RESET2_SYSTEM_WARM_RESET)) {
+		/*
+		 * Any platform-specific actions for handling a warm reset
+		 * should be performed here before invoking
+		 * zynqmp_system_reset_scope.
+		 */
+		zynqmp_system_reset_scope((uint32_t)PMF_SHUTDOWN_SUBTYPE_SUBSYSTEM);
+
+		/*
+		 * Return success so framework calls
+		 * psci_pwrdown_cpu_end_terminal()
+		 */
+		ret = PSCI_E_SUCCESS;
+	}
+
+	return ret;
+}
+
 static int32_t zynqmp_validate_ns_entrypoint(uint64_t ns_entrypoint)
 {
 	int32_t ret = PSCI_E_SUCCESS;
@@ -253,6 +282,7 @@ static const struct plat_psci_ops zynqmp_psci_ops = {
 	.pwr_domain_suspend_finish	= zynqmp_pwr_domain_suspend_finish,
 	.system_off			= zynqmp_system_off,
 	.system_reset			= zynqmp_system_reset,
+	.system_reset2			= zynqmp_system_reset2,
 	.validate_ns_entrypoint		= zynqmp_validate_ns_entrypoint,
 	.validate_power_state		= zynqmp_validate_power_state,
 	.get_sys_suspend_power_state	= zynqmp_get_sys_suspend_power_state,
