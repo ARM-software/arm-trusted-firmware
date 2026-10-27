@@ -96,10 +96,11 @@ err:
 }
 
 /**
- * versal2_system_reset() - Send the reset request to firmware for the
- *                          system to reset.
+ * versal2_system_reset_scope() - Send the reset request to firmware for the
+ *                                given scope to reset.
+ * @scope: Scope of reset which could be SYSTEM/SUBSYSTEM.
  */
-static void versal2_system_reset(void)
+static void versal2_system_reset_scope(uint32_t scope)
 {
 	psci_power_state_t target_state;
 	uint32_t timeout = 10000U;
@@ -113,13 +114,8 @@ static void versal2_system_reset(void)
 	 * is not received from firmware.
 	 */
 	if (pm_pwrdwn_req_status() == false) {
-		/*
-		 * TODO: shutdown scope for this reset needs be revised once
-		 * we have a clearer understanding of the overall reset scoping
-		 * including the implementation of SYSTEM_RESET2.
-		 */
 		pm_ret = pm_system_shutdown(XPM_SHUTDOWN_TYPE_RESET,
-					    pm_get_shutdown_scope(), (uint32_t)NON_SECURE);
+					    scope, (uint32_t)NON_SECURE);
 
 		if (pm_ret != PM_RET_SUCCESS) {
 			WARN("System shutdown failed\n");
@@ -146,6 +142,24 @@ static void versal2_system_reset(void)
 	}
 
 	versal2_pwr_domain_off(&target_state);
+}
+
+/**
+ * versal2_system_reset() - Send the reset request to firmware for the
+ *                          system to reset.
+ */
+static void versal2_system_reset(void)
+{
+	/*
+	 * Any platform-specific actions for handling a cold reset
+	 * should be performed here before invoking
+	 * versal2_system_reset_scope.
+	 *
+	 * TODO: shutdown scope for this reset needs be revised once
+	 * we have a clearer understanding of the overall reset scoping
+	 * including the implementation of SYSTEM_RESET2.
+	 */
+	versal2_system_reset_scope(pm_get_shutdown_scope());
 }
 
 /**
