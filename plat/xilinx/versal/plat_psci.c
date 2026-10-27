@@ -296,7 +296,7 @@ static void versal_system_reset(void)
 	 * should be performed here before invoking
 	 * versal_system_reset_scope.
 	 */
-	versal_system_reset_scope(pm_get_shutdown_scope());
+	versal_system_reset_scope(XPM_SHUTDOWN_SUBTYPE_RST_SYSTEM);
 }
 
 /**
