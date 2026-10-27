@@ -163,6 +163,44 @@ static void versal2_system_reset(void)
 }
 
 /**
+ * versal2_system_reset2() - Handles warm system reset in response to
+ *                           SYSTEM_RESET2 call.
+ * @is_vendor: Flag indicating if this is a vendor-specific reset.
+ * @reset_type: Type of reset requested.
+ * @cookie: Additional reset data (unused).
+ *
+ * Only architectural warm reset is supported and it performs subsystem
+ * restart. Vendor-specific resets are not supported.
+ *
+ * Return: PSCI_E_SUCCESS on successful reset request, else
+ *         PSCI_E_INVALID_PARAMS.
+ */
+static int versal2_system_reset2(int is_vendor, int reset_type, u_register_t cookie)
+{
+	int ret = PSCI_E_INVALID_PARAMS;
+
+	(void)cookie;
+
+	if ((is_vendor == 0) &&
+	    ((uint32_t)reset_type == PSCI_RESET2_SYSTEM_WARM_RESET)) {
+		/*
+		 * Any platform-specific actions for handling a warm reset
+		 * should be performed here before invoking
+		 * versal2_system_reset_scope.
+		 */
+		versal2_system_reset_scope(XPM_SHUTDOWN_SUBTYPE_RST_SUBSYSTEM);
+
+		/*
+		 * Return success so framework calls
+		 * psci_pwrdown_cpu_end_terminal()
+		 */
+		ret = PSCI_E_SUCCESS;
+	}
+
+	return ret;
+}
+
+/**
  * versal2_pwr_domain_suspend() - Send request to PMC to suspend core.
  * @target_state: Targeted state.
  */
@@ -394,6 +432,7 @@ static const struct plat_psci_ops versal2_nopmc_psci_ops = {
 	.pwr_domain_suspend_finish      = versal2_pwr_domain_suspend_finish,
 	.system_off                     = versal2_system_off,
 	.system_reset                   = versal2_system_reset,
+	.system_reset2                  = versal2_system_reset2,
 	.validate_ns_entrypoint		= versal2_validate_ns_entrypoint,
 	.validate_power_state           = versal2_validate_power_state,
 	.get_sys_suspend_power_state    = versal2_get_sys_suspend_power_state,
