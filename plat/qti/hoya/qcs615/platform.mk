@@ -1,6 +1,7 @@
 #
 # Copyright (c) 2024-2026, Arm Limited and Contributors. All rights reserved.
 # Copyright (c) 2024, The Linux Foundation. All rights reserved.
+# Copyright (c) 2026, Qualcomm Technologies, Inc. and/or its subsidiaries.
 #
 # SPDX-License-Identifier: BSD-3-Clause
 #
@@ -109,23 +110,17 @@ PSCI_SOURCES		:=	plat/common/plat_psci_common.c				\
 
 # GIC-600 configuration
 GICV3_SUPPORT_GIC600	:=	1
-# Include GICv3 driver files
-include drivers/arm/gic/v3/gicv3.mk
+USE_GIC_DRIVER		:=	3
 
 #Timer sources
 TIMER_SOURCES		:=	drivers/delay_timer/generic_delay_timer.c	\
 						drivers/delay_timer/delay_timer.c		\
-
-#GIC sources.
-GIC_SOURCES		:=	plat/common/plat_gicv3.c			\
-					${GICV3_SOURCES}				\
 
 CPU_SOURCES		:=	lib/cpus/aarch64/cortex_a76.S			\
 					lib/cpus/aarch64/cortex_a55.S			\
 
 BL31_SOURCES		+=	${QTI_BL31_SOURCES}				\
 				${PSCI_SOURCES}					\
-				${GIC_SOURCES}					\
 				${TIMER_SOURCES}				\
 				${CPU_SOURCES}					\
 
