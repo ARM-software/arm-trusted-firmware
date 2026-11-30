@@ -31,17 +31,10 @@ void qti_setup_page_tables(
 int qti_io_setup(void);
 struct image_info *qti_get_image_info(unsigned int image_id);
 
-void plat_qti_gic_driver_init(void);
-void plat_qti_gic_init(void);
-void plat_qti_gic_cpuif_enable(void);
-void plat_qti_gic_cpuif_disable(void);
-void plat_qti_gic_pcpu_init(void);
 const interrupt_prop_t *plat_qti_get_interrupt_props(unsigned int *num_props);
 
-#if USE_GIC_DRIVER
 void plat_qti_gic_config(void);
 void plat_qti_gic_spi_route_to_any(void);
-#endif
 
 unsigned int plat_qti_core_pos_by_mpidr(u_register_t mpidr);
 unsigned int plat_qti_my_cluster_pos(void);

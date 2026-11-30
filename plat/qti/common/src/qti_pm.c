@@ -96,32 +96,12 @@ static int qti_cpu_power_on(u_register_t mpidr)
 	return plat_qti_pwr_domain_on(mpidr, core_pos);
 }
 
-#if !USE_GIC_DRIVER
-static bool is_cpu_off(const psci_power_state_t *target_state)
-{
-	if ((target_state->pwr_domain_state[QTI_PWR_LVL0] ==
-	     QTI_LOCAL_STATE_OFF) ||
-	    (target_state->pwr_domain_state[QTI_PWR_LVL0] ==
-	     QTI_LOCAL_STATE_DEEPOFF)) {
-		return true;
-	} else {
-		return false;
-	}
-}
-#endif /* !USE_GIC_DRIVER */
-
 static void qti_cpu_power_on_finish(const psci_power_state_t *target_state)
 {
 	const uint8_t *pwr_states =
 	    (const uint8_t *)target_state->pwr_domain_state;
 
 	plat_qti_pwr_domain_on_finish(plat_my_core_pos(), pwr_states);
-
-#if !USE_GIC_DRIVER
-	if (is_cpu_off(target_state)) {
-		plat_qti_gic_cpuif_enable();
-	}
-#endif
 }
 
 static void qti_cpu_standby(plat_local_state_t cpu_state)
@@ -150,21 +130,11 @@ static void qti_cpu_standby(plat_local_state_t cpu_state)
 static void qti_node_power_off(const psci_power_state_t *target_state)
 {
 	plat_qti_pwr_domain_off((const uint8_t *)target_state->pwr_domain_state);
-#if !USE_GIC_DRIVER
-	if (is_cpu_off(target_state)) {
-		plat_qti_gic_cpuif_disable();
-	}
-#endif
 }
 
 static void qti_node_suspend(const psci_power_state_t *target_state)
 {
 	plat_qti_pwr_domain_suspend((const uint8_t *)target_state->pwr_domain_state);
-#if !USE_GIC_DRIVER
-	if (is_cpu_off(target_state)) {
-		plat_qti_gic_cpuif_disable();
-	}
-#endif
 }
 
 static void qti_node_suspend_finish(const psci_power_state_t *target_state)
@@ -172,11 +142,6 @@ static void qti_node_suspend_finish(const psci_power_state_t *target_state)
 	const uint8_t *pwr_states =
 	    (const uint8_t *)target_state->pwr_domain_state;
 	plat_qti_pwr_domain_suspend_finish(pwr_states);
-#if !USE_GIC_DRIVER
-	if (is_cpu_off(target_state)) {
-		plat_qti_gic_cpuif_enable();
-	}
-#endif
 }
 
 static __dead2 void assert_ps_hold(void)

@@ -416,16 +416,14 @@ int plat_qti_pwr_domain_on(u_register_t mpidr, int core_pos)
 /*
  * plat_qti_pwr_domain_on_finish - per-core setup once it has come online.
  *
- * Initialise the GIC redistributor for the core, request CPUCP to enable
- * the core's clock domain and disable the core sequencer armed at CPU_OFF.
+ * Request CPUCP to enable the core's clock domain and disable the core
+ * sequencer armed at CPU_OFF. The GIC redistributor for the core is
+ * initialised by the generic GIC driver via gic_pcpu_init().
  */
 void plat_qti_pwr_domain_on_finish(int core_pos, const uint8_t *states)
 {
 	(void)states;
 
-#if !USE_GIC_DRIVER
-	plat_qti_gic_pcpu_init();
-#endif
 	cpucp_clkdom_init();
 
 	if (ARRAY_SIZE(cpu_off_seq) != 0U) {

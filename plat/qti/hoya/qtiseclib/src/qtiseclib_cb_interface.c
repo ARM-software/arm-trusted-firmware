@@ -1,5 +1,6 @@
 /*
  * Copyright (c) 2018-2020, The Linux Foundation. All rights reserved.
+ * Copyright (c) 2026, Qualcomm Technologies, Inc. and/or its subsidiaries.
  *
  * SPDX-License-Identifier: BSD-3-Clause
  */
@@ -13,7 +14,6 @@
 #include <arch_helpers.h>
 #include <bl31/bl31.h>
 #include <context.h>
-#include <drivers/arm/gicv3.h>
 #include <drivers/delay_timer.h>
 #include <lib/coreboot.h>
 #include <lib/el3_runtime/context_mgmt.h>
@@ -94,7 +94,7 @@ unsigned int qtiseclib_cb_plat_my_cluster_pos(void)
 /* GIC platform functions */
 void qtiseclib_cb_gic_pcpu_init(void)
 {
-	plat_qti_gic_pcpu_init();
+	/* Generic PSCI initializes the per-CPU GIC after the platform hook. */
 }
 
 void qtiseclib_cb_ic_raise_sgi(int sgi_num, u_register_t target)

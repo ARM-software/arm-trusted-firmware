@@ -125,10 +125,8 @@ void bl31_plat_arch_setup(void)
 			     );
 	enable_mmu_el3(0);
 
-#if USE_GIC_DRIVER
 	/* Program the GIC topology before bl31_main() runs gic_init(). */
 	plat_qti_gic_config();
-#endif
 }
 
 /*
@@ -149,16 +147,11 @@ void bl31_platform_setup(void)
 	qti_msm_xpu_bypass();
 	generic_delay_timer_init();
 
-#if USE_GIC_DRIVER
 	/*
 	 * bl31_main() already initialised the GIC and this core's CPU
 	 * interface; only the secure SPI routing override is platform specific.
 	 */
 	plat_qti_gic_spi_route_to_any();
-#else
-	plat_qti_gic_driver_init();
-	plat_qti_gic_init();
-#endif
 	qti_rpmh_init();
 	qti_cmd_db_init();
 	qti_pwr_utils_init();
