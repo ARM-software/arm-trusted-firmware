@@ -10,8 +10,8 @@
 #include <bruin_def.h>
 
 /* GIC-500 */
-#define QTI_GICD_BASE				0x0F200000
-#define QTI_GICR_BASE				0x0F300000
+#define PLAT_ARM_GICD_BASE			0x0F200000
+#define PLAT_ARM_GICR_BASE			0x0F300000
 #define QTI_GICC_BASE				0x0
 
 /* APSS QTimer control base (CNTCTLBase) */

@@ -423,7 +423,9 @@ void plat_qti_pwr_domain_on_finish(int core_pos, const uint8_t *states)
 {
 	(void)states;
 
+#if !USE_GIC_DRIVER
 	plat_qti_gic_pcpu_init();
+#endif
 	cpucp_clkdom_init();
 
 	if (ARRAY_SIZE(cpu_off_seq) != 0U) {

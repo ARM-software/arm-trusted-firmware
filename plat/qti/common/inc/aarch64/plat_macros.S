@@ -45,7 +45,7 @@ spacer:
  */
 	.macro plat_crash_print_regs
 print_gic_regs:
-	ldr	x26, =QTI_GICD_BASE
+	ldr	x26, =PLAT_ARM_GICD_BASE
 	ldr	x27, =QTI_GICC_BASE
 
 	/* Check for GICv3 system register access */
