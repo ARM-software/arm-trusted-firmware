@@ -85,7 +85,7 @@ BL31_SOURCES		+=	drivers/delay_timer/generic_delay_timer.c		\
 				plat/common/plat_psci_common.c				\
 				$(PLAT_PATH)/common/src/pm_ps_hold.c			\
 				$(PLAT_PATH)/common/src/qti_bl31_setup.c		\
-				$(PLAT_PATH)/common/src/qti_gic_v3.c			\
+				$(PLAT_PATH)/common/src/qti_gic.c			\
 				$(PLAT_PATH)/common/src/qti_gicv3_platform.c		\
 				$(PLAT_PATH)/common/src/qti_interrupt_svc.c		\
 				$(PLAT_PATH)/common/src/qti_interrupt_svc_el3.c		\
