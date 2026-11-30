@@ -39,8 +39,6 @@ void plat_qti_gic_spi_route_to_any(void);
 unsigned int plat_qti_core_pos_by_mpidr(u_register_t mpidr);
 unsigned int plat_qti_my_cluster_pos(void);
 
-void gic_set_spi_routing(unsigned int id, unsigned int irm, u_register_t mpidr);
-
 void qti_pmic_prepare_reset(void);
 void qti_pmic_prepare_shutdown(void);
 

@@ -7,9 +7,9 @@
  */
 
 #include <arch_helpers.h>
+#include <bl31/interrupt_mgmt.h>
 #include <common/bl_common.h>
 #include <drivers/arm/gic.h>
-#include <drivers/arm/gicv3.h>
 
 #include <platform.h>
 #include <platform_def.h>
@@ -17,11 +17,6 @@
 
 /* Declarations for the gic_set_*() configuration helpers in gicv3_base.c. */
 #include <plat/arm/common/plat_arm.h>
-
-void gic_set_spi_routing(unsigned int id, unsigned int irm, u_register_t target)
-{
-	gicv3_set_spi_routing(id, irm, target);
-}
 
 /*
  * bl31_main() and the PSCI library drive the GIC life-cycle through the
@@ -79,7 +74,8 @@ void plat_qti_gic_spi_route_to_any(void)
 		unsigned int int_id = interrupt_props[i].intr_num;
 
 		if (plat_ic_is_spi(int_id)) {
-			gicv3_set_spi_routing(int_id, GICV3_IRM_ANY, 0x0);
+			plat_ic_set_spi_routing(int_id, INTR_ROUTING_MODE_ANY,
+						0);
 		}
 	}
 }
