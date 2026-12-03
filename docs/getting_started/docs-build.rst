@@ -21,7 +21,7 @@ For building a local copy of the |TF-A| documentation you will need:
 
 - Python 3 (3.8 or later)
 - PlantUML (1.2017.15 or later)
-- `Poetry`_ (Python dependency manager)
+- `Poetry`_ (Python dependency manager, 1.3.2 or later)
 - Optionally, the `Dia`_ application can be installed if you need to edit
   existing ``.dia`` diagram files, or create new ones.
 
@@ -55,7 +55,7 @@ formats.
 
 .. code:: shell
 
-   make -C docs help
+   poetry run make -C docs help
 
 To build the documentation in PDF format, additionally ensure that the following
 packages are installed:
@@ -122,11 +122,11 @@ build process will be placed in: ``docs/build/html``.
 
 --------------
 
-*Copyright (c) 2019-2025, Arm Limited. All rights reserved.*
+*Copyright (c) 2019-2026, Arm Limited. All rights reserved.*
 
 .. _Sphinx: http://www.sphinx-doc.org/en/master/
 .. _Poetry: https://python-poetry.org/docs/
 .. _pip homepage: https://pip.pypa.io/en/stable/
 .. _Dia: https://wiki.gnome.org/Apps/Dia
 .. _docker: https://www.docker.com/
-.. _docker hub: https://hub.docker.com/repository/docker/sphinxdoc/sphinx
+.. _docker hub: https://hub.docker.com/r/sphinxdoc/sphinx
