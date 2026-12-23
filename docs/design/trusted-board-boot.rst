@@ -1,3 +1,5 @@
+.. _trusted_board_boot:
+
 Trusted Board Boot
 ==================
 
@@ -312,6 +314,8 @@ implement the optional firmware encryption feature. This feature can be
 optionally enabled on platforms to implement the optional requirement:
 R060_TBBR_FUNCTION as specified in the `Trusted Board Boot Requirements (TBBR)`_
 document.
+
+.. _firmware_encryption_tool:
 
 Firmware Encryption Tool
 ------------------------
