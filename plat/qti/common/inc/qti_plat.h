@@ -1,6 +1,7 @@
 /*
  * Copyright (c) 2018, ARM Limited and Contributors. All rights reserved.
  * Copyright (c) 2018-2020, The Linux Foundation. All rights reserved.
+ * Copyright (c) 2026, Qualcomm Technologies, Inc. and/or its subsidiaries.
  *
  * SPDX-License-Identifier: BSD-3-Clause
  */
@@ -30,17 +31,13 @@ void qti_setup_page_tables(
 int qti_io_setup(void);
 struct image_info *qti_get_image_info(unsigned int image_id);
 
-void plat_qti_gic_driver_init(void);
-void plat_qti_gic_init(void);
-void plat_qti_gic_cpuif_enable(void);
-void plat_qti_gic_cpuif_disable(void);
-void plat_qti_gic_pcpu_init(void);
 const interrupt_prop_t *plat_qti_get_interrupt_props(unsigned int *num_props);
+
+void plat_qti_gic_config(void);
+void plat_qti_gic_spi_route_to_any(void);
 
 unsigned int plat_qti_core_pos_by_mpidr(u_register_t mpidr);
 unsigned int plat_qti_my_cluster_pos(void);
-
-void gic_set_spi_routing(unsigned int id, unsigned int irm, u_register_t mpidr);
 
 void qti_pmic_prepare_reset(void);
 void qti_pmic_prepare_shutdown(void);

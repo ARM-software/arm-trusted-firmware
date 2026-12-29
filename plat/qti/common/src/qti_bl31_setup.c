@@ -1,6 +1,7 @@
 /*
  * Copyright (c) 2018, ARM Limited and Contributors. All rights reserved.
  * Copyright (c) 2018-2020, The Linux Foundation. All rights reserved.
+ * Copyright (c) 2026, Qualcomm Technologies, Inc. and/or its subsidiaries.
  *
  * SPDX-License-Identifier: BSD-3-Clause
  */
@@ -123,6 +124,9 @@ void bl31_plat_arch_setup(void)
 			      BL_RO_DATA_END
 			     );
 	enable_mmu_el3(0);
+
+	/* Program the GIC topology before bl31_main() runs gic_init(). */
+	plat_qti_gic_config();
 }
 
 /*
@@ -143,8 +147,11 @@ void bl31_platform_setup(void)
 	qti_msm_xpu_bypass();
 	generic_delay_timer_init();
 
-	plat_qti_gic_driver_init();
-	plat_qti_gic_init();
+	/*
+	 * bl31_main() already initialised the GIC and this core's CPU
+	 * interface; only the secure SPI routing override is platform specific.
+	 */
+	plat_qti_gic_spi_route_to_any();
 	qti_rpmh_init();
 	qti_cmd_db_init();
 	qti_pwr_utils_init();

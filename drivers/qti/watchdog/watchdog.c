@@ -9,8 +9,8 @@
 #include <stdbool.h>
 
 #include <arch_helpers.h>
+#include <bl31/interrupt_mgmt.h>
 #include <common/debug.h>
-#include <drivers/arm/gicv3.h>
 #include <drivers/qti/qtimer/qtimer.h>
 #include <drivers/qti/watchdog/watchdog.h>
 #include <lib/mmio.h>
@@ -159,7 +159,8 @@ void qti_watchdog_set_target(qti_watchdog_cpu_state_t state)
 	if (tgt != UINT32_MAX) {
 		assert(mpidr[tgt] != MPIDR_INVALID);
 		cpu.watchdog = tgt;
-		gic_set_spi_routing(WDOG_BARK_INT_ID, GICV3_IRM_PE, mpidr[tgt]);
+		plat_ic_set_spi_routing(WDOG_BARK_INT_ID, INTR_ROUTING_MODE_PE,
+					mpidr[tgt]);
 	}
 	spin_unlock(&cpu.lock);
 

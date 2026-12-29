@@ -1,6 +1,7 @@
 /*
  * Copyright (c) 2018, ARM Limited and Contributors. All rights reserved.
  * Copyright (c) 2018, 2020, The Linux Foundation. All rights reserved.
+ * Copyright (c) 2026, Qualcomm Technologies, Inc. and/or its subsidiaries.
  *
  * SPDX-License-Identifier: BSD-3-Clause
  */
@@ -95,28 +96,12 @@ static int qti_cpu_power_on(u_register_t mpidr)
 	return plat_qti_pwr_domain_on(mpidr, core_pos);
 }
 
-static bool is_cpu_off(const psci_power_state_t *target_state)
-{
-	if ((target_state->pwr_domain_state[QTI_PWR_LVL0] ==
-	     QTI_LOCAL_STATE_OFF) ||
-	    (target_state->pwr_domain_state[QTI_PWR_LVL0] ==
-	     QTI_LOCAL_STATE_DEEPOFF)) {
-		return true;
-	} else {
-		return false;
-	}
-}
-
 static void qti_cpu_power_on_finish(const psci_power_state_t *target_state)
 {
 	const uint8_t *pwr_states =
 	    (const uint8_t *)target_state->pwr_domain_state;
 
 	plat_qti_pwr_domain_on_finish(plat_my_core_pos(), pwr_states);
-
-	if (is_cpu_off(target_state)) {
-		plat_qti_gic_cpuif_enable();
-	}
 }
 
 static void qti_cpu_standby(plat_local_state_t cpu_state)
@@ -145,17 +130,11 @@ static void qti_cpu_standby(plat_local_state_t cpu_state)
 static void qti_node_power_off(const psci_power_state_t *target_state)
 {
 	plat_qti_pwr_domain_off((const uint8_t *)target_state->pwr_domain_state);
-	if (is_cpu_off(target_state)) {
-		plat_qti_gic_cpuif_disable();
-	}
 }
 
 static void qti_node_suspend(const psci_power_state_t *target_state)
 {
 	plat_qti_pwr_domain_suspend((const uint8_t *)target_state->pwr_domain_state);
-	if (is_cpu_off(target_state)) {
-		plat_qti_gic_cpuif_disable();
-	}
 }
 
 static void qti_node_suspend_finish(const psci_power_state_t *target_state)
@@ -163,9 +142,6 @@ static void qti_node_suspend_finish(const psci_power_state_t *target_state)
 	const uint8_t *pwr_states =
 	    (const uint8_t *)target_state->pwr_domain_state;
 	plat_qti_pwr_domain_suspend_finish(pwr_states);
-	if (is_cpu_off(target_state)) {
-		plat_qti_gic_cpuif_enable();
-	}
 }
 
 static __dead2 void assert_ps_hold(void)

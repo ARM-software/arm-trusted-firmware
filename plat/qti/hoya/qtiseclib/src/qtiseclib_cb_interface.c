@@ -1,9 +1,9 @@
 /*
  * Copyright (c) 2018-2020, The Linux Foundation. All rights reserved.
+ * Copyright (c) 2026, Qualcomm Technologies, Inc. and/or its subsidiaries.
  *
  * SPDX-License-Identifier: BSD-3-Clause
  */
-#include <assert.h>
 #include <stdarg.h>
 #include <stdint.h>
 #include <stdio.h>
@@ -12,9 +12,10 @@
 #include <arch.h>
 #include <arch_helpers.h>
 #include <bl31/bl31.h>
+#include <bl31/interrupt_mgmt.h>
 #include <context.h>
-#include <drivers/arm/gicv3.h>
 #include <drivers/delay_timer.h>
+#include <lib/cassert.h>
 #include <lib/coreboot.h>
 #include <lib/el3_runtime/context_mgmt.h>
 #include <lib/spinlock.h>
@@ -94,7 +95,7 @@ unsigned int qtiseclib_cb_plat_my_cluster_pos(void)
 /* GIC platform functions */
 void qtiseclib_cb_gic_pcpu_init(void)
 {
-	plat_qti_gic_pcpu_init();
+	/* Generic PSCI initializes the per-CPU GIC after the platform hook. */
 }
 
 void qtiseclib_cb_ic_raise_sgi(int sgi_num, u_register_t target)
@@ -102,12 +103,13 @@ void qtiseclib_cb_ic_raise_sgi(int sgi_num, u_register_t target)
 	plat_ic_raise_el3_sgi(sgi_num, target);
 }
 
+CASSERT(QTI_GICV3_IRM_PE == INTR_ROUTING_MODE_PE, assert_irm_pe_mismatch);
+CASSERT(QTI_GICV3_IRM_ANY == INTR_ROUTING_MODE_ANY, assert_irm_any_mismatch);
+
 void qtiseclib_cb_set_spi_routing(unsigned int id, unsigned int irm,
 				  u_register_t target)
 {
-	assert(QTI_GICV3_IRM_PE == GICV3_IRM_PE);
-	assert(QTI_GICV3_IRM_ANY == GICV3_IRM_ANY);
-	gic_set_spi_routing(id, irm, target);
+	plat_ic_set_spi_routing(id, irm, target);
 }
 
 /* Crash reporting api's wrappers */
