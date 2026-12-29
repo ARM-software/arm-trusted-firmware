@@ -11,13 +11,13 @@ LTS - Long-Term Support
   +-------------+--------------------+-------------------------------------------------------+
   | 2022-07-21  | Varun Wadekar      | Refine the Maintainership guidelines and planning     |
   |             |                    | sections. Introduce a new section documenting a day   |
-  |             |                    | in the life of a LTS branch maintainer                |
+  |             |                    | in the life of an LTS branch maintainer.              |
   +-------------+--------------------+-------------------------------------------------------+
   | 2022-08-05  | Okash Khawaja,     | Merge two drafts (draft 1 and 2), address comments    |
   |             | Varun Wadekar      | made by both authors, cosmetic changes to the content |
-  |             |                    | all over the document                                 |
+  |             |                    | all over the document.                                |
   +-------------+--------------------+-------------------------------------------------------+
-  | 2022-08-05  | Okash Khawaja      | Add note about testing support available from TF.org  |
+  | 2022-08-05  | Okash Khawaja      | Add note about testing support available from TF.org. |
   +-------------+--------------------+-------------------------------------------------------+
   | 2022-08-05  | Varun Wadekar      | Changed the “Future plans” section to “FAQ” and       |
   |             |                    | answered some of the questions with feedback from     |
@@ -69,7 +69,7 @@ LTS branches. This will make maintenance easy because:
 a. there will be less -- ideally no -- discussion when selecting patches to backport
 b. large parts of the process can be automated
 
-Below is the criteria
+Below are the criteria:
 
 #. No features will be backported.
 #. Security advisories: Any patch that makes it into :ref:`Security Advisories`
@@ -84,9 +84,9 @@ Below is the criteria
 
 **Lifetime and frequency**
 
-This section approaches three questions: for how long should an LTS release be
-supported, how frequently should LTS releases be made and at which time(s) of
-the year should the releases be made.
+This section examines three questions: for how long an LTS release should be
+supported, how frequently LTS releases should be made, and at which time(s) of
+the year the releases should be made.
 
 1. For how long should an LTS release be supported?
 
@@ -148,26 +148,26 @@ not be as stringent as for TF-A.
 
 **CI Scripts**
 
-CI Scripts moves forward with TF-A changes, since we need to checkout the
-corresponding release version of CI scripts for LTS.
-
-Though we are unlikely to update CI scripts, but time to time migrating a newer
-FVP version or deprecating certain tests due to unavailability of platforms may
-influence updates to CI Scripts.
+The CI Scripts repository deals with all TF-A branches from a single branch,
+with build and test configurations maintained in separate files for each TF-A
+branch. These config files receive regular updates.
 
 **Hafnium / OP-TEE**
 
-Both Hafnium and OP-TEE move forward with TF-A changes so we need to freeze their
-corresponding version from TF-A release for a LTS.
+Hafnium forks its own LTS branches in parallel to those of TF-A. CI ascertains
+that matching TF-A and Hafnium branches are tested against each other.
+
+OP-TEE moves forward with TF-A changes, so we need to freeze its version
+corresponding to the TF-A release of a given LTS branch.
 
 **MbedTLS**
 
 Updates to the version of MbedTLS used with LTS will happen time to time based on
-maintainers call to update them or not.
+maintainers' call to update them or not.
 
 Release details
 ---------------
-This section goes into details of what the LTS release process will look like.
+This section details the LTS release process.
 
 
 **Test-and-debug period**
@@ -192,7 +192,7 @@ Below is an example timeline starting from the November 2022 release of TF-A.
 
 - Nov 2022: TF-A 2.8 is released towards the end of Nov, 2022. Not shown in the
   diagram, at the same time LTS release candidate branch is made which is based
-  on TF-A 2.8. This means new features going in 2.8 won’t go in the LTS branch.
+  on TF-A 2.8. This means new features going in 2.9 won’t go in the LTS branch.
   We can call it `LTS 2.8-rc`.
 - Feb 2023: After testing and debugging LTS 2.8-rc for a couple of months,
   LTS 2.8.0 is officially released in early Feb 2023.
@@ -251,12 +251,13 @@ or candidate patch selection.
 #. Monitor the main branch to identify candidate patches for the LTS branches
 #. Monitor emails from LTS triage report to choose patches that should be
    cherry-picked for LTS branches.
-#. Cherry-pick agreed patches to LTS branches co-ordinate review process and Monitor
-   CI results.
+#. Cherry-pick agreed-upon patches to LTS branches.
+#. Co-ordinate the review process and monitor CI results.
 #. Monitor the mailing list for any LTS related issues
 #. Propose or solicit patches to the main branch and tag them as candidates for LTS
-#. Monitor Github dependabot pull requests to identify patches that could be taken for a given LTS
-   branch: https://github.com/TrustedFirmware-A/trusted-firmware-a/pulls
+#. Monitor Github `dependabot`_ pull requests to identify patches that could be
+   taken for a given LTS branch:
+   https://github.com/TrustedFirmware-A/trusted-firmware-a/pulls
 
 Playbook for new releases
 -------------------------
@@ -366,7 +367,7 @@ is given below.
    a. notify all maintainers that a patch is ready for review
    b. automatically cherry-pick a patch to a given LTS branch
    c. get it through the CI/CD testing flow
-   d. gentle ping in LTS discord channel asking for reviews to ensure
+   d. gently ping in LTS discord channel asking for reviews to ensure
       cherry-picks are merged.
 
 FAQ
@@ -387,7 +388,7 @@ questions. They have been discussed on the mailing list too.
      handle this scenario.
 
 | Q. How do we handle the increasing version numbers for errata fixes?
-| A. Too many CPU errata workarounds resulting in too many LTS releases.
+| A. Too many CPU errata workarounds result in too many LTS releases.
      We propose bumping the version number for each logical fix as
      described in the section “Long term release plan” above because
      that will help accurately track what changes have been deployed in-field.
@@ -401,6 +402,8 @@ become real problems, then we will have concrete data and be better able to
 address them. This means that our LTS definition as presented in this document
 is not the final one. We will constantly be discussing it and deciding how to
 adapt it as we see practical problems.
+
+.. _dependabot: https://docs.github.com/en/code-security/tutorials/secure-your-dependencies/dependabot-quickstart#about-dependabot
 
 .. _[1]:
 
