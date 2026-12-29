@@ -45,7 +45,11 @@
 #define PLAT_ARM_SPMC_SP_MANIFEST_SIZE		SZ_2K
 #else
 /* Define memory configuration for device tree files. */
+#if TRANSFER_LIST
+#define PLAT_ARM_HW_CONFIG_SIZE			(5U * SZ_1K)
+#else
 #define PLAT_ARM_HW_CONFIG_SIZE			U(0x8000)
+#endif
 
 /* Define maximum size of sp manifest file. */
 #define PLAT_ARM_SPMC_SP_MANIFEST_SIZE		U(0x0)
