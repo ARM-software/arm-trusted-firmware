@@ -1,3 +1,5 @@
+.. _fip_trusted_board_boot:
+
 Building FIP images with support for Trusted Board Boot
 =======================================================
 
@@ -134,7 +136,7 @@ images with support for these features:
 
 --------------
 
-*Copyright (c) 2019-2024, Arm Limited. All rights reserved.*
+*Copyright (c) 2019-2024, 2026, Arm Limited. All rights reserved.*
 
 .. _mbed TLS Repository: https://github.com/ARMmbed/mbedtls.git
 .. _mbed TLS Security Center: https://tls.mbed.org/security

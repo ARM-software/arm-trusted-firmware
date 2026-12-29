@@ -18,7 +18,7 @@ Building and using the FIP tool
 The following snippets build a :ref:`FIP<Image Terminology>` for the FVP
 platform. While it is not an intrinsic part of the FIP format, a BL33 image is
 required for these examples. For the purposes of experimentation, `Trusted
-Firmware-A Tests`_ (`tftf.bin``) may be used. Refer to to the `TFTF
+Firmware-A Tests`_ (``tftf.bin``) may be used. Refer to to the `TFTF
 documentation`_ for instructions on building a TFTF binary.
 
 The TF-A build system provides the make target ``fip`` to create a FIP file
@@ -121,9 +121,9 @@ Building the Certificate Generation Tool
 ----------------------------------------
 
 The ``cert_create`` tool is built as part of the TF-A build process when the
-``fip`` make target is specified and TBB is enabled (as described in the
-previous section), but it can also be built separately with the following
-command:
+``fip`` make target is specified and :ref:`Trusted Board Boot
+<fip_trusted_board_boot>` is enabled, but it can also be built separately with
+the following command:
 
 .. code:: shell
 
@@ -150,9 +150,11 @@ verbose. The following command should be used to obtain help about the tool:
 Building the Firmware Encryption Tool
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
-The ``encrypt_fw`` tool is built as part of the TF-A build process when the
-``fip`` make target is specified, DECRYPTION_SUPPORT and TBB are enabled, but
-it can also be built separately with the following command:
+The ``encrypt_fw`` :ref:`tool <firmware_encryption_tool>` is built as a part of
+the TF-A build process when the ``fip`` make target is specified, and the
+``DECRYPTION_SUPPORT`` :ref:`build option <build_options_common>` and :ref:`TBB
+<trusted_board_boot>` are enabled. ``encrypt_fw`` can also be built separately
+with the following command:
 
 .. code:: shell
 
@@ -163,14 +165,12 @@ verbose. The following command should be used to obtain help about the tool:
 
 .. code:: shell
 
-    ./tools/encrypt_fw/encrypt_fw -h
+    ./build/<platform>/<build-type>/tools/encrypt_fw/encrypt_fw -h
 
-Note that the enctool in its current implementation only supports encryption
-key to be provided in plain format. A typical implementation can very well
-extend this tool to support custom techniques to protect encryption key.
-
-Also, a user may choose to provide encryption key or nonce as an input file
-via using ``cat <filename>`` instead of a hex string.
+Note that the firmware encryption tool in its current implementation accepts
+the encryption key and the nonce / initialization vector only in plaintext (as
+a hex string). A typical implementation can very well extend this tool with
+custom techniques for protecting the encryption key.
 
 --------------
 
