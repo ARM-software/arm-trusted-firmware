@@ -11,7 +11,7 @@ EL3 SPMC provides reference FF-A compliant implementation without S-EL2 virtuali
 to help adopt and migrate to FF-A early.
 EL3 SPMC implementation in TF-A:
 
-- Manages a single S-EL1 Secure Partition
+- Manages a single Secure Partition at S-EL1 or S-EL0
 - Provides a standard protocol for communication and memory sharing between FF-A endpoints.
 - Provides support for EL3 Logical Partitions to support easy migration from EL3 to S-EL1.
 
@@ -39,16 +39,23 @@ an FF-A based SPM where the SPMD and SPMC are located at EL3:
 - **ARM_SPMC_MANIFEST_DTS**: this option specifies a manifest file
   providing SP description. It is required when
   ``SPMC_AT_EL3`` is enabled, the secure partitions are loaded
-  by BL2 on behalf of the SPMC.
+  by BL2 on behalf of the SPMC. For TSP sample manifest see - `[6]`_
+- **SPMC_AT_EL3_SEL0_SP**: this option enables the support to load SEL0 SP (e.g. StandAloneMM)
+  when SPMC at EL3 support is enabled.
+- **TRANSFER_LIST**: when enabled, BL2 passes the SP manifest to the SPMC
+  in the secure Transfer List `[8]`_.
+- **HOB_LIST**: when enabled, the SPMC passes a HOB list as FF-A boot
+  information to the SP.
 
 Notes:
 
-- BL32 option is re-purposed to specify the S-EL1 TEE or SP image.
+- BL32 option is re-purposed to specify the S-EL1/S-EL0 TEE or SP image.
   BL32 option can be omitted if using TF-A Test Secure Payload as SP.
+  For TSP set ``ARM_SPMC_MANIFEST_DTS`` to the matching SP manifest - `[6]`_.
 - BL33 option can specify the TFTF binary or a normal world loader
   such as U-Boot or the UEFI framework payload.
 
-Sample TF-A build command line when the SPMC is located at EL3:
+Sample TF-A build command line when the SPMC is located at EL3 and SP is at S-EL1:
 
 .. code:: shell
 
@@ -57,8 +64,10 @@ Sample TF-A build command line when the SPMC is located at EL3:
     SPD=spmd \
     SPMD_SPM_AT_SEL2=0 \
     SPMC_AT_EL3=1 \
+    SPMC_AT_EL3_SEL0_SP=0 \
     BL32=<path-to-tee-binary> (opt for TSP) \
     BL33=<path-to-bl33-binary> \
+    ARM_SPMC_MANIFEST_DTS=<path-to-sp-manifest> \
     PLAT=fvp \
     all fip
 
@@ -71,8 +80,8 @@ Sample FVP command line invocation:
 
     <path-to-fvp-model>/FVP_Base_RevC-2xAEMvA -C pctl.startup=0.0.0.0 \
     -C cluster0.NUM_CORES=4 -C cluster1.NUM_CORES=4 -C bp.secure_memory=1 \
-    -C bp.secureflashloader.fname=trusted-firmware-a/build/fvp/debug/bl1.bin \
-    -C bp.flashloader0.fname=trusted-firmware-a/build/fvp/debug/fip.bin \
+    -C bp.secureflashloader.fname=trusted-firmware-a/build/fvp/release/bl1.bin \
+    -C bp.flashloader0.fname=trusted-firmware-a/build/fvp/release/fip.bin \
     -C bp.pl011_uart0.out_file=fvp-uart0.log -C bp.pl011_uart1.out_file=fvp-uart1.log \
     -C bp.pl011_uart2.out_file=fvp-uart2.log -C bp.vis.disable_visualisation=1
 
@@ -80,7 +89,7 @@ Sample FVP command line invocation:
 Platform Guide
 ==============
 
-- Platform Hooks  See - `[4]`_
+- Platform Hooks  See - `[3]`_
 
   - plat_spmc_shmem_begin
   - plat_spmc_shmem_reclaim
@@ -112,7 +121,7 @@ required by the platform.
     address and size of the datastore.
     SPMC will also zero out the provided memory region.
 
-- Platform Defines See - `[5]`_
+- Platform Defines See - `[4]`_
 
   - SECURE_PARTITION_COUNT
     Number of Secure Partitions supported: must be 1.
@@ -139,36 +148,32 @@ SPMC boot
 The SPMD and SPMC are built into the BL31 image along with TF-A's runtime components.
 BL2 loads the BL31 image as a part of (secure) boot process.
 
-The SPMC manifest is loaded by BL2 as the ``TOS_FW_CONFIG`` image `[9]`_.
+The SP manifest is loaded by BL2 as the ``TOS_FW_CONFIG`` image `[7]`_.
 
-BL2 passes the SPMC manifest address to BL31 through a register.
-
-At boot time, the SPMD in BL31 runs from the primary core, initializes the core
-contexts and launches the SPMC passing the following information through
-registers:
-
-- X0 holds the SPMC manifest blob address.
-- X4 holds the currently running core linear id.
+The SPMC obtains the SP manifest address from the BL32 entry-point arguments.
+With ``TRANSFER_LIST=1`` ``arg3`` points to the secure
+Transfer List containing the ``TL_TAG_DT_FFA_MANIFEST`` entry. Otherwise,
+``arg0`` points directly to the manifest DTB.
 
 Parsing SP partition manifests
 ------------------------------
 
-SPMC consumes the SP manifest, as defined in `[7]`_.
+SPMC consumes the SP manifest, as defined in `[5]`_.
 SP manifest fields align with Hafnium SP manifest for easy porting.
 
-.. code:: shell
+.. code:: dts
 
-	compatible = "arm,ffa-manifest-1.0";
+    compatible = "arm,ffa-manifest-1.0";
 
-	ffa-version = <0x00010001>; /* 31:16 - Major, 15:0 - Minor */
-	id = <0x8001>;
-	uuid = <0x6b43b460 0x74a24b78 0xade24502 0x40682886>;
-	messaging-method = <0x3>; /* Direct Messaging Only */
-	exception-level = <0x2>;  /* S-EL1 */
-	execution-state = <0>;
-	execution-ctx-count = <8>;
-	gp-register-num = <0>;
-	power-management-messages = <0x7>;
+    ffa-version = <0x00010001>; /* 31:16 - Major, 15:0 - Minor */
+    id = <0x8001>;
+    uuid = <0x6b43b460 0x74a24b78 0xade24502 0x40682886>;
+    messaging-method = <0x3>; /* Direct Messaging Only */
+    exception-level = <0x2>;  /* S-EL1 */
+    execution-state = <0>;
+    execution-ctx-count = <8>;
+    gp-register-num = <0>;
+    power-management-messages = <0x7>;
 
 
 Passing boot data to the SP
@@ -183,16 +188,19 @@ The aggregate of both the boot info structures and the data itself is designated
 the boot information blob, and is passed to a Partition as a contiguous memory
 region.
 
-Currently, the SPM implementation supports the FDT type which is used to pass the
-partition's DTB manifest.
-
-The region for the boot information blob is statically allocated (4K) by SPMC.
-BLOB contains Boot Info Header, followed by SP Manifest contents.
+The SPMC statically allocates 8KB (`FFA_BOOT_INFO_SIZE`_) for the boot
+information blob.
+The blob contains boot information header, one descriptor and its payload. With ``HOB_LIST=0``
+the payload is the manifest DTB. With ``HOB_LIST=1`` the payload is a HOB list
+that the SPMC builds from the SP manifest.
 
 The configuration of the boot protocol is done in the SP manifest. As defined by
 the specification, the manifest field 'gp-register-num' configures the GP register
 which shall be used to pass the address to the partitions boot information blob when
 booting the partition.
+In the manifest example above, ``gp-register-num = <0>`` selects ``X0`` for
+the address of the FF-A boot information blob. For an S-EL1 SP, ``X4``
+holds the linear core ID.
 
 Supported interfaces
 ====================
@@ -226,6 +234,17 @@ The following additional interfaces are forwarded from SPMD to support NS Client
 -  ``FFA_MEM_SHARE``
 -  ``FFA_MEM_FRAG_RX``
 -  ``FFA_MEM_RECLAIM``
+
+The following interfaces are exposed to S-EL0 SPs:
+
+-  ``FFA_MEM_PERM_GET``
+-  ``FFA_MEM_PERM_SET``
+
+The following additional interfaces are added as part of FF-A v1.2 support
+
+-  ``FFA_MSG_SEND_DIRECT_REQ2``
+-  ``FFA_MSG_SEND_DIRECT_RESP2``
+-  ``FFA_CONSOLE_LOG``
 
 
 FFA_VERSION
@@ -341,6 +360,18 @@ and responses with the following rules:
 - An SP and LSP can send a direct response to an Hypervisor or OS kernel.
 - SPMD can send direct request to SPMC.
 
+FFA_MSG_SEND_DIRECT_REQ2
+------------------------
+
+FFA_MSG_SEND_DIRECT_RESP2
+-------------------------
+
+The primary usage of these ABIs is to send a direct request to a specified
+UUID within an SP that has multiple UUIDs declared in its manifest.
+
+Secondarily, it can be used to send a direct request with an extended
+set of message payload arguments.
+
 FFA_SPM_ID_GET
 --------------
 
@@ -407,12 +438,17 @@ FFA_SECONDARY_EP_REGISTER
 When the SPMC boots, secure partition is initialized on its primary
 Execution Context.
 
-The FFA_SECONDARY_EP_REGISTER interface is to be used by a secure partition
+The FFA_SECONDARY_EP_REGISTER interface is to be used by an S-EL1 secure partition
 from its first execution context, to provide the entry point address for
 secondary execution contexts.
 
 A secondary EC is first resumed either upon invocation of PSCI_CPU_ON from
 the NWd or by invocation of FFA_RUN.
+
+FFA_CONSOLE_LOG
+---------------
+
+Allows debug logging to the UART console.
 
 Power management
 ================
@@ -467,8 +503,9 @@ An SP will transition to one of the following runtime model when not in waiting 
 Platform topology
 =================
 
-SPMC only supports a single Pinned MP S-EL1 SP. The *execution-ctx-count*
-SP manifest field should match the number of physical PE.
+SPMC supports a single SP running in either S-EL1 or S-EL0. The S-EL1 SP *execution-ctx-count*
+SP manifest field should match the number of physical PEs.
+An S-EL0 SP uses an S-EL1 shim and shares one execution context across physical PEs.
 
 Interrupt handling
 ==================
@@ -484,7 +521,7 @@ Secure Interrupt handling
   SPMC using FFA_MSG_WAIT interface.
 - SPMC returns to normal world after interrupt handling is completed.
 
-In the scenario when secure interrupt occurs while the secure partition is running,
+In the scenario when secure interrupt occurs while an S-EL1 partition is running,
 the SPMC is not involved and the handling is implementation defined in the TOS.
 
 Non-Secure Interrupt handling
@@ -575,36 +612,33 @@ References
 
 .. _[2]:
 
-[2] https://git.trustedfirmware.org/TF-A/trusted-firmware-a.git/tree/plat/arm/board/fvp/fvp_el3_spmc_logical_sp.c
+[2] https://git.trustedfirmware.org/plugins/gitiles/TF-A/trusted-firmware-a.git/+/master/plat/arm/board/fvp/fvp_el3_spmc_logical_sp.c
 
 .. _[3]:
 
-[3] `Trusted Boot Board Requirements
-Client <https://developer.arm.com/documentation/den0006/d/>`__
+[3] https://git.trustedfirmware.org/plugins/gitiles/TF-A/trusted-firmware-a.git/+/master/plat/arm/board/fvp/fvp_el3_spmc.c
 
 .. _[4]:
 
-[4] https://git.trustedfirmware.org/TF-A/trusted-firmware-a.git/tree/plat/arm/board/fvp/fvp_el3_spmc.c
+[4] https://git.trustedfirmware.org/plugins/gitiles/TF-A/trusted-firmware-a.git/+/master/plat/arm/board/fvp/include/platform_def.h
 
 .. _[5]:
 
-[5] https://git.trustedfirmware.org/TF-A/trusted-firmware-a.git/tree/plat/arm/board/fvp/include/platform_def.h
+[5] https://tf-a.docs.trustedfirmware.org/en/latest/components/ffa-manifest-binding.html
 
 .. _[6]:
 
-[6] https://trustedfirmware-a.readthedocs.io/en/latest/components/ffa-manifest-binding.html
+[6] https://git.trustedfirmware.org/plugins/gitiles/TF-A/trusted-firmware-a.git/+/master/plat/arm/board/fvp/fdts/fvp_tsp_sp_manifest.dts
 
 .. _[7]:
 
-[7] https://git.trustedfirmware.org/TF-A/trusted-firmware-a.git/tree/plat/arm/board/fvp/fdts/fvp_tsp_sp_manifest.dts
+[7] https://tf-a.docs.trustedfirmware.org/en/latest/design/firmware-design.html#dynamic-configuration-during-cold-boot
 
 .. _[8]:
 
-[8] https://lists.trustedfirmware.org/archives/list/tf-a@lists.trustedfirmware.org/thread/CFQFGU6H2D5GZYMUYGTGUSXIU3OYZP6U/
+[8] `Firmware Handoff specification <https://firmwarehandoff.github.io/firmware_handoff/main/index.html>`__
 
-.. _[9]:
-
-[9] https://trustedfirmware-a.readthedocs.io/en/latest/design/firmware-design.html#dynamic-configuration-during-cold-boot
+.. _FFA_BOOT_INFO_SIZE: https://git.trustedfirmware.org/plugins/gitiles/TF-A/trusted-firmware-a.git/+/master/services/std_svc/spm/el3_spmc/spmc_setup.c#:~:text=%23define%20FFA_BOOT_INFO_SIZE
 
 --------------
 
