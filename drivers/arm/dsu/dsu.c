@@ -193,6 +193,7 @@ void dsu_configure_core_l2pd_power_required(bool power_required)
 	UPDATE_REG_FIELD(L2PDPWRCTLR_EL1_NOL2PWRDN, l2pd_pwr_ctrl,
 			power_required);
 	write_l2pdpwrctlr_el1(l2pd_pwr_ctrl);
+	isb();
 }
 
 /******************************************************************************

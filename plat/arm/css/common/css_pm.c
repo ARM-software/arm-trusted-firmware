@@ -272,6 +272,12 @@ void css_pwr_domain_suspend_finish(
 	if (CSS_CORE_PWR_STATE(target_state) <= ARM_LOCAL_STATE_RET)
 		return;
 
+#if DSU_PDL2_SUPPORT
+	if (CSS_CORE_PWR_STATE(target_state) == ARM_LOCAL_STATE_OFFL1) {
+		dsu_configure_core_l2pd_power_required(false);
+	}
+#endif
+
 	/* Perform system domain restore if woken up from system suspend */
 	if (css_system_pwr_state(target_state) == ARM_LOCAL_STATE_OFF)
 		/*
